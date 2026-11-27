@@ -1,24 +1,48 @@
 const API_BASE = process.env.REACT_APP_API_URL || "";
 
-export async function apiGet(path, { signal } = {}) {
-  const response = await fetch(`${API_BASE}${path}`, { signal });
+export async function apiRequest(path, { method = "GET", body, signal, headers = {} } = {}) {
+  const token = window.localStorage.getItem("jota_token");
+  const requestHeaders = { ...headers };
 
-  if (!response.ok) {
-    let message = "No pudimos completar la solicitud";
-    try {
-      const body = await response.json();
-      if (body && body.message) {
-        message = body.message;
-      }
-    } catch {
-      // respuesta no JSON
+  if (body !== undefined) {
+    requestHeaders["Content-Type"] = "application/json";
+  }
+  if (token) {
+    requestHeaders.Authorization = `Bearer ${token}`;
+  }
+
+  let response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      method,
+      headers: requestHeaders,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal,
+    });
+  } catch (error) {
+    if (error.name === "AbortError") {
+      throw error;
     }
-    const error = new Error(message);
+    throw new Error("No pudimos conectar con el servidor. Revisá tu conexión e intentá de nuevo.");
+  }
+
+  let payload;
+  try {
+    payload = await response.json();
+  } catch {
+    payload = {};
+  }
+  if (!response.ok) {
+    const error = new Error(payload.message || "No pudimos completar la solicitud");
     error.status = response.status;
     throw error;
   }
 
-  return response.json();
+  return payload;
+}
+
+export async function apiGet(path, options) {
+  return apiRequest(path, options);
 }
 
 export function fetchProductos(options) {
