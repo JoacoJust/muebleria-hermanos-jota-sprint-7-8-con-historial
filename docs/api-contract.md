@@ -135,12 +135,31 @@ Imágenes: `GET /images/<archivo>` — `200` y `Content-Type` de imagen si el ar
 
 ---
 
-## Endpoints planificados (no implementados)
+## `POST /api/auth/register`
 
-### `POST /api/contacto`
+Registra un usuario. Body: `{ "nombre": "...", "email": "...", "password": "..." }`.
 
-Recibe el formulario de contacto. El cliente simula el envío hasta que exista este endpoint.
+**Respuesta 201**: `{ "success": true, "data": { "user": { "id", "nombre", "email" }, "token": "..." } }`.
+La contraseña se guarda hasheada y nunca aparece en la respuesta. Email duplicado: 409.
 
-### `POST /api/pedidos`
+## `POST /api/auth/login`
 
-Checkout / pedido a partir del carrito. Fuera del alcance de esta entrega.
+Body: `{ "email": "...", "password": "..." }`. Respuesta 200 con el mismo formato `data.user` + `data.token` que el registro. Credenciales inválidas: 401 con mensaje genérico.
+
+## `GET /api/auth/me`
+
+Protegida por `Authorization: Bearer <token>`. Devuelve el usuario autenticado, sin contraseña.
+
+## `POST /api/orders`
+
+Protegida por JWT. Body: `{ "items": [{ "product": 1, "cantidad": 2 }] }`, donde `product` es el `id` numérico del catálogo. El servidor obtiene nombre, precio final y stock de MongoDB; ignora precios y totales enviados por el cliente. Guarda el snapshot de cada ítem. El total incluye el envío calculado por las mismas reglas del carrito.
+
+**Respuesta 201**: `{ "success": true, "data": { "order": ... } }`.
+
+## `GET /api/orders/mine`
+
+Protegida por JWT. Devuelve `{ "success": true, "count": n, "data": [...] }`, solo con pedidos del usuario autenticado, del más nuevo al más antiguo.
+
+## `POST /api/contacto`
+
+El formulario sigue simulando el envío; el endpoint de contacto no forma parte de Sprint 8.
