@@ -10,6 +10,18 @@ function errorHandler(err, req, res, next) {
     return;
   }
 
+  if (err.code === 11000) {
+    res.status(409).json({ success: false, message: "Este email ya está registrado", status: 409 });
+    return;
+  }
+
+  if (err.name === "ValidationError" || err.name === "CastError") {
+    res
+      .status(400)
+      .json({ success: false, message: "Los datos enviados no son válidos", status: 400 });
+    return;
+  }
+
   const status = err.status || err.statusCode || 500;
   const isServerError = status === 500;
   const payload = {
