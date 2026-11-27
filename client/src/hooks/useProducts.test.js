@@ -42,6 +42,8 @@ describe("useProducts", () => {
 
     const { result } = renderHook(() => useProducts());
     await waitFor(() => expect(result.current.loading).toBe(false));
-    expect(result.current.error).toBe("Failed to fetch");
+    expect(result.current.error).toBe(
+      "No pudimos conectar con el servidor. Revisá tu conexión e intentá de nuevo.",
+    );
   });
 });

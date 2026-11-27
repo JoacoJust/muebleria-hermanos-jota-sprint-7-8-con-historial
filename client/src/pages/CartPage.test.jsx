@@ -2,6 +2,7 @@ import { MemoryRouter } from "react-router-dom";
 import { render, screen } from "@testing-library/react";
 import { CartPage } from "./CartPage";
 import * as ReactRouterDom from "react-router-dom";
+import { AuthProvider } from "../context/AuthContext";
 
 jest.mock("react-router-dom", () => ({
   ...jest.requireActual("react-router-dom"),
@@ -10,6 +11,7 @@ jest.mock("react-router-dom", () => ({
 
 describe("CartPage", () => {
   beforeEach(() => {
+    window.localStorage.clear();
     ReactRouterDom.useOutletContext.mockReturnValue({
       items: [],
       subtotal: 0,
@@ -25,18 +27,22 @@ describe("CartPage", () => {
 
   test("muestra carrito vacío", () => {
     render(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <CartPage />
-      </MemoryRouter>,
+      <AuthProvider>
+        <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+          <CartPage />
+        </MemoryRouter>
+      </AuthProvider>,
     );
     expect(screen.getByText(/tu carrito está vacío/i)).toBeInTheDocument();
   });
 
   test("muestra título de carrito", () => {
     render(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <CartPage />
-      </MemoryRouter>,
+      <AuthProvider>
+        <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+          <CartPage />
+        </MemoryRouter>
+      </AuthProvider>,
     );
     expect(screen.getByRole("heading", { level: 1, name: /carrito/i })).toBeInTheDocument();
   });
